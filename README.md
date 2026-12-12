@@ -42,14 +42,17 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - órbita tipo-tempo com precessão;
 - precessão numérica contra a fórmula fraca;
 - captura ou fuga de raios nulos com diferentes parâmetros de impacto;
-- na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
+- na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr;
+- na terceira rodada, geodésica não planar de Kerr integrada por Christoffel numérico.
 
 ## Arquivos
 
 - `geodesicas.py`: Schwarzschild, órbitas, precessão, raios nulos e sombra.
 - `kerr.py`: horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
+- `kerr_geodesics.py`: geodésica não planar de Kerr com Christoffel numérico.
 - `animar.py`: GIF da órbita de Schwarzschild.
-- `tests.py`: 12 testes de calibração, incluindo o limite `a=0` de Kerr.
+- `animar_kerr.py`: GIF 3D da órbita não planar de Kerr.
+- `tests.py`: 15 testes de calibração, incluindo o limite `a=0` de Kerr e a conservação de E, L e Q.
 - `PROMPT.md`: prompt para um LLM propor novos regimes e testes.
 
 ## Calibração
@@ -113,6 +116,35 @@ A sombra é calculada pela curva crítica das órbitas esféricas de fótons, co
 
 ![Sombra de Kerr](figuras/kerr_sombra.png)
 
+## Terceira rodada: geodésica não planar
+
+Aqui o código integra as equações de Christoffel completas em Kerr, sem reduzir ao plano equatorial. A condição inicial usa `v^r = 0` e escolhe `v^θ` pela normalização `g(v,v) = -1`. O código monitora `E`, `L` e o Carter `Q`.
+
+Exemplo com `a = 0.9`, `E = 0.95`, `L = 2.0`, `r0 = 10M`, `θ0 = π/3`:
+
+```text
+lambda final     = 300
+r                = 10.0000 até 11.7577 M
+theta            = 0.5727 até 2.5688 rad
+E inicial        = 0.9571170199
+L inicial        = 1.9988020352
+Q inicial        = 9.6557886232
+erro em E        = 1.8e-13
+erro em L        = 1.9e-11
+erro em Q        = 4.0e-11
+eventos          = nenhum horizonte, nenhuma fuga
+```
+
+A órbita é ligada, não planar e conserva as três constantes. O `r` mínimo é o ponto inicial porque a condição de largada tem `v^r = 0`.
+
+![Órbita 3D em Kerr](figuras/kerr_orbita_3d.png)
+
+![Projeção xy](figuras/kerr_orbita_xy.png)
+
+Animação 3D:
+
+![Órbita 3D animada](figuras/kerr_orbita_3d.gif)
+
 ## Figuras
 
 Potencial efetivo:
@@ -145,10 +177,16 @@ O `run.sh` roda os testes, gera `resultados.json`, `resultados_kerr.json`, salva
 .venv/bin/python geodesicas.py
 ```
 
-Para rodar só Kerr:
+Para rodar só Kerr equatorial:
 
 ```bash
 .venv/bin/python kerr.py
+```
+
+Para rodar a geodésica não planar:
+
+```bash
+.venv/bin/python kerr_geodesics.py
 ```
 
 Para rodar só os testes:
@@ -183,18 +221,19 @@ O LLM não é o juiz. O teste é o integrador, o valor conhecido e a comparaçã
 
 ## Próximos passos
 
-1. **Kerr não planar**: integrar geodésicas com `θ` variável, não só o plano equatorial.
-2. **Zoom-whirl**: órbitas que se aproximam muito da ISCO e dão voltas rápidas antes de voltar.
-3. **Lentes**: deflexão da luz, anel de fótons e imagem de um disco fino.
-4. **Ringdown**: perturbações como osciladores amortecidos e modos quase-normais.
-5. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
+1. **Zoom-whirl**: órbitas que se aproximam muito da ISCO e dão voltas rápidas antes de voltar.
+2. **Lentes**: deflexão da luz, anel de fótons e imagem de um disco fino.
+3. **Ringdown**: perturbações como osciladores amortecidos e modos quase-normais.
+4. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
+5. **Classificação**: varrer famílias de `(E, L, Q)` e separar órbitas ligadas, plunging e escapantes.
 
-Kerr já entrou no plano equatorial. O próximo salto é a dinâmica não planar, que exige integrar as equações completas em `(r, θ, φ)`.
+Kerr não planar já entrou. O próximo salto é usar a mesma integração para varrer o espaço de parâmetros e encontrar transições.
 
 ## Limitações
 
 - O fundo é fixo. Não há backreaction, radiação gravitacional nem self-force.
-- Kerr é tratado no plano equatorial para ISCO, fótons e sombra. Não há integração de órbitas não planares.
+- Kerr equatorial usa fórmulas para ISCO, fótons e sombra. A geodésica não planar usa Christoffel numérico.
+- A geodésica não planar é um exemplo, não uma classificação de famílias.
 - A integração de Schwarzschild é em φ, não em tempo próprio. Para órbitas que cruzam o horizonte, a coordenada φ deixa de ser boa.
 - O GIF é uma visualização, não uma prova de estabilidade.
 - A fórmula de precessão usada é de primeira ordem. Em campo forte, ela não vale.

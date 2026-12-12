@@ -8,6 +8,7 @@ import numpy as np
 
 import geodesicas as g
 import kerr
+import kerr_geodesics as kg
 
 
 class TestCalibracao(unittest.TestCase):
@@ -76,6 +77,26 @@ class TestKerr(unittest.TestCase):
         self.assertGreater(float(np.max(alpha)), 6.0)
         self.assertLess(float(np.min(alpha)), -2.0)
         self.assertGreater(float(np.max(beta)), 5.0)
+
+
+class TestKerrGeodesica(unittest.TestCase):
+    def test_normalizacao(self):
+        y = kg.initial_state_velocity(0.9, 0.95, 2.0, 10.0, np.pi / 3)
+        norm = y[4:] @ kg.kerr_metric(y[:4], 0.9) @ y[4:]
+        self.assertAlmostEqual(float(norm), -1.0, places=8)
+
+    def test_conservacao(self):
+        _lam, y, _events = kg.integrate(lam_max=60.0)
+        c0 = kg.constants_at(y[0], 0.9)
+        c1 = kg.constants_at(y[-1], 0.9)
+        self.assertLess(abs(c1["E"] - c0["E"]), 1e-7)
+        self.assertLess(abs(c1["L"] - c0["L"]), 1e-7)
+        self.assertLess(abs(c1["Q_theta"] - c0["Q_theta"]), 1e-7)
+
+    def test_nao_planar(self):
+        _lam, y, _events = kg.integrate(lam_max=120.0)
+        self.assertGreater(float(np.max(y[:, 2]) - np.min(y[:, 2])), 0.5)
+        self.assertGreater(float(np.min(y[:, 1])), 2.0)
 
 
 if __name__ == "__main__":

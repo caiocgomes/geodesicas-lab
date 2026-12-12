@@ -20,3 +20,5 @@ jobs:
         run: python geodesicas.py --no-plots
       - name: Rodar Kerr sem figuras
         run: python kerr.py --no-plots
+      - name: Rodar geodésica não planar sem figuras
+        run: python kerr_geodesics.py --no-plots
