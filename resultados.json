@@ -1,0 +1,27 @@
+{
+  "unidades": "G = c = M = 1",
+  "isco": 6.0,
+  "photon_sphere": 3.0,
+  "shadow_b": 5.196152422706632,
+  "isco_L": 3.4641016151377544,
+  "precessao": {
+    "orbita_fraca": {
+      "L": 8.0,
+      "r_periastro": 50.0,
+      "r_apoastro": 77.52718655328174,
+      "numerica_rad_por_orbita": 0.3349105223987925,
+      "formula_fraca_rad_por_orbita": 0.3100629522781045,
+      "erro_relativo": 0.08013717839595842
+    },
+    "orbita_forte": {
+      "L": 4.0,
+      "r_periastro": 8.0,
+      "numerica_rad_por_orbita": 2.813436893134316
+    }
+  },
+  "captura": {
+    "b=5.0": "capturado",
+    "b=6.0": "escapa",
+    "b_critico": 5.196152422706632
+  }
+}
