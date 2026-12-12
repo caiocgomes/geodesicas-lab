@@ -7,6 +7,7 @@ import unittest
 import numpy as np
 
 import geodesicas as g
+import kerr
 
 
 class TestCalibracao(unittest.TestCase):
@@ -44,6 +45,37 @@ class TestCalibracao(unittest.TestCase):
     def test_captura_e_fuga(self):
         self.assertEqual(g.null_outcome(5.0), "capturado")
         self.assertEqual(g.null_outcome(6.0), "escapa")
+
+
+class TestKerr(unittest.TestCase):
+    def test_limite_schwarzschild(self):
+        self.assertAlmostEqual(kerr.horizon(0.0), 2.0, places=12)
+        self.assertAlmostEqual(kerr.isco(0.0), 6.0, places=12)
+        self.assertAlmostEqual(kerr.photon_radius(0.0), 3.0, places=12)
+        self.assertAlmostEqual(kerr.omega_horizon(0.0), 0.0, places=12)
+
+    def test_extremal(self):
+        self.assertAlmostEqual(kerr.horizon(1.0), 1.0, places=12)
+        self.assertAlmostEqual(kerr.isco(1.0), 1.0, places=10)
+        self.assertAlmostEqual(kerr.isco(-1.0), 9.0, places=10)
+        self.assertAlmostEqual(kerr.photon_radius(1.0, True), 1.0, places=10)
+        self.assertAlmostEqual(kerr.photon_radius(1.0, False), 4.0, places=10)
+
+    def test_isco_a09(self):
+        self.assertAlmostEqual(kerr.isco(0.9), 2.320883, places=5)
+        self.assertAlmostEqual(kerr.isco(-0.9), 8.717352, places=5)
+        self.assertGreater(kerr.omega_horizon(0.9), 0.0)
+
+    def test_sombra_schwarzschild(self):
+        alpha, beta = kerr.kerr_shadow(0.0)
+        raio = np.sqrt(alpha**2 + beta**2)
+        self.assertAlmostEqual(float(np.max(raio)), 3.0 * np.sqrt(3.0), places=5)
+
+    def test_sombra_kerr_assimetrica(self):
+        alpha, beta = kerr.kerr_shadow(0.9)
+        self.assertGreater(float(np.max(alpha)), 6.0)
+        self.assertLess(float(np.min(alpha)), -2.0)
+        self.assertGreater(float(np.max(beta)), 5.0)
 
 
 if __name__ == "__main__":

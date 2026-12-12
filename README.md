@@ -1,8 +1,8 @@
-# Geodésicas de Schwarzschild
+# Geodésicas de Schwarzschild e Kerr
 
 Um laboratório de mecânica clássica em um fundo fixo de buraco negro. A ideia é tratar órbitas, precessão e sombra como problemas de potencial efetivo, com um verificador numérico e analítico barato.
 
-O alvo não é resolver a equação de Einstein. O alvo é usar a métrica de Schwarzschild como um sistema dinâmico e testar se o código reproduz os números que a teoria já conhece.
+O alvo não é resolver a equação de Einstein. O alvo é usar as métricas de Schwarzschild e Kerr como sistemas dinâmicos e testar se o código reproduz os números que a teoria já conhece.
 
 ## O problema
 
@@ -41,7 +41,16 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - raio crítico da sombra;
 - órbita tipo-tempo com precessão;
 - precessão numérica contra a fórmula fraca;
-- captura ou fuga de raios nulos com diferentes parâmetros de impacto.
+- captura ou fuga de raios nulos com diferentes parâmetros de impacto;
+- na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
+
+## Arquivos
+
+- `geodesicas.py`: Schwarzschild, órbitas, precessão, raios nulos e sombra.
+- `kerr.py`: horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
+- `animar.py`: GIF da órbita de Schwarzschild.
+- `tests.py`: 12 testes de calibração, incluindo o limite `a=0` de Kerr.
+- `PROMPT.md`: prompt para um LLM propor novos regimes e testes.
 
 ## Calibração
 
@@ -79,6 +88,31 @@ b_c = 5.196152M
 
 A fronteira está entre 5.0 e 6.0, como a teoria manda.
 
+## Segunda rodada: Kerr
+
+Para `a = 0.9`, com `G = c = M = 1`:
+
+```text
+horizonte             r+ = 1.435890 M
+ergosfera no equador  rE = 2.000000 M
+ergosfera no polo     rE = 1.435890 M
+velocidade angular    Ω_H = 0.313395
+ISCO prograde         r = 2.320883 M
+ISCO retrograde       r = 8.717352 M
+fóton prograde        r = 1.557855 M
+fóton retrograde      r = 3.910268 M
+sombra                alpha em [-2.844, 6.832] M
+sombra                beta em [-5.196, 5.196] M
+```
+
+A ISCO cai de `6M` para `2.32M` quando o spin vai de `0` a `0.9` no sentido prograde. No sentido retrógrado, sobe para `8.72M`. É o arrasto de referenciais aparecendo em um número.
+
+A sombra é calculada pela curva crítica das órbitas esféricas de fótons, com observador no plano equatorial. Não é ray tracing. A forma de `D` para `a = 0.9` é o teste visual: o lado esquerdo achata e o contorno se desloca.
+
+![ISCO em Kerr](figuras/kerr_isco.png)
+
+![Sombra de Kerr](figuras/kerr_sombra.png)
+
 ## Figuras
 
 Potencial efetivo:
@@ -105,10 +139,16 @@ cd /opt/data/projetos/fisica/geodesicas
 ./run.sh
 ```
 
-O `run.sh` roda os testes, gera `resultados.json`, salva as figuras e recria o GIF. Para rodar só o cálculo:
+O `run.sh` roda os testes, gera `resultados.json`, `resultados_kerr.json`, salva as figuras e recria o GIF. Para rodar só o cálculo de Schwarzschild:
 
 ```bash
 .venv/bin/python geodesicas.py
+```
+
+Para rodar só Kerr:
+
+```bash
+.venv/bin/python kerr.py
 ```
 
 Para rodar só os testes:
@@ -143,18 +183,18 @@ O LLM não é o juiz. O teste é o integrador, o valor conhecido e a comparaçã
 
 ## Próximos passos
 
-1. **Kerr**: órbitas não planares, arrasto de referenciais, ISCO dependente do spin e sombra deformada.
+1. **Kerr não planar**: integrar geodésicas com `θ` variável, não só o plano equatorial.
 2. **Zoom-whirl**: órbitas que se aproximam muito da ISCO e dão voltas rápidas antes de voltar.
 3. **Lentes**: deflexão da luz, anel de fótons e imagem de um disco fino.
 4. **Ringdown**: perturbações como osciladores amortecidos e modos quase-normais.
 5. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
 
-Kerr é o próximo passo natural, mas é mais pesado. Schwarzschild primeiro dá intuição, calibração e imagem. Kerr entra quando o pipeline já está confiável.
+Kerr já entrou no plano equatorial. O próximo salto é a dinâmica não planar, que exige integrar as equações completas em `(r, θ, φ)`.
 
 ## Limitações
 
 - O fundo é fixo. Não há backreaction, radiação gravitacional nem self-force.
-- O buraco negro não gira. Kerr fica para a segunda rodada.
-- A integração é em φ, não em tempo próprio. Para órbitas que cruzam o horizonte, a coordenada φ deixa de ser boa.
+- Kerr é tratado no plano equatorial para ISCO, fótons e sombra. Não há integração de órbitas não planares.
+- A integração de Schwarzschild é em φ, não em tempo próprio. Para órbitas que cruzam o horizonte, a coordenada φ deixa de ser boa.
 - O GIF é uma visualização, não uma prova de estabilidade.
 - A fórmula de precessão usada é de primeira ordem. Em campo forte, ela não vale.

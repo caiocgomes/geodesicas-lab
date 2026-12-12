@@ -18,3 +18,5 @@ jobs:
         run: python -m unittest -v
       - name: Rodar cálculo sem figuras
         run: python geodesicas.py --no-plots
+      - name: Rodar Kerr sem figuras
+        run: python kerr.py --no-plots

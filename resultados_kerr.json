@@ -1,0 +1,18 @@
+{
+  "unidades": "G = c = M = 1",
+  "a": 0.9,
+  "horizonte": 1.4358898943540672,
+  "ergosfera_equador": 2.0,
+  "ergosfera_polo": 1.4358898943540672,
+  "omega_horizonte": 0.3133945031366293,
+  "isco_prograde": 2.320883041761887,
+  "isco_retrograde": 8.717352279606489,
+  "foton_prograde": 1.5578546274233829,
+  "foton_retrograde": 3.910267939103037,
+  "sombra": {
+    "alpha_min": -2.844395439364472,
+    "alpha_max": 6.832254059423748,
+    "beta_min": -5.196152390066665,
+    "beta_max": 5.196152390066665
+  }
+}
