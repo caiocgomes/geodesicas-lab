@@ -10,6 +10,7 @@ import geodesicas as g
 import kerr
 import kerr_geodesics as kg
 import mapa_fases as mp
+import mapa_fases_q as mq
 
 
 class TestCalibracao(unittest.TestCase):
@@ -193,6 +194,62 @@ class TestMapaFases(unittest.TestCase):
             else:
                 esperado, _ = mp.rotulo_kerr(E, L, a)
             self.assertEqual(destino, esperado, msg=f"a={a} E={E} L={L}")
+
+
+class TestMapaFasesQ(unittest.TestCase):
+    """Calibração da fatia não planar em (E, Q)."""
+
+    def test_controle_na_zona_ligada(self):
+        rotulo, info = mq.rotulo_q(mq.CONTROLE_E, mq.CONTROLE_L, mq.CONTROLE_Q, 0.9)
+        self.assertEqual(rotulo, "ligada")
+        raizes = info["raizes_R"]
+        self.assertEqual(len(raizes), 3)
+        for r, esperado in zip(raizes, mq.CONTROLE_RAIZES_R):
+            self.assertAlmostEqual(r, esperado, places=5)
+        theta = info["theta"]["raizes"]
+        self.assertEqual(len(theta), 2)
+        for t, esperado in zip(theta, mq.CONTROLE_RAIZES_THETA):
+            self.assertAlmostEqual(t, esperado, places=5)
+        self.assertIsNotNone(info["banda_horizonte"])
+        self.assertAlmostEqual(info["banda_horizonte"][1], raizes[0], places=12)
+        # Na fatia L = 2.0 o rótulo continua ligada.
+        rotulo_grade, _ = mq.rotulo_q(mq.CONTROLE_E, 2.0, mq.CONTROLE_Q, 0.9)
+        self.assertEqual(rotulo_grade, "ligada")
+
+    def test_linha_q0_concorda_com_mapa_anterior(self):
+        resultado = mq.validar_q0(0.9, 2.0, nE=401)
+        self.assertEqual(resultado["iguais"], resultado["n"])
+        self.assertEqual(resultado["divergentes"], [])
+        for E in (0.85, 0.95, 1.0, 1.03):
+            self.assertEqual(
+                mq.rotulo_q(E, 2.0, 0.0, 0.9)[0], mp.rotulo_kerr(E, 2.0, 0.9)[0]
+            )
+
+    def test_degenerescencia_radial_a0(self):
+        resultado = mq.validar_a0()
+        self.assertLess(resultado["erro_relativo_max_R"], 1e-12)
+        r1 = resultado["pares"][0]["raizes_R"]
+        r2 = resultado["pares"][1]["raizes_R"]
+        self.assertEqual(len(r1), len(r2))
+        for x, y in zip(r1, r2):
+            self.assertAlmostEqual(x, y, places=10)
+        self.assertTrue(resultado["theta_difere"])
+        self.assertAlmostEqual(resultado["pares"][0]["u_max"], 2.0 / 3.0, places=12)
+        self.assertAlmostEqual(resultado["pares"][1]["u_max"], 0.25, places=12)
+
+    def test_classificacao_q_pontos_conhecidos(self):
+        casos = (
+            (0.85, 8.0, "capturada"),
+            (0.96, 6.0, "ligada"),
+            (0.995, 18.0, "ligada"),
+            (1.02, 8.0, "escapante"),
+            (1.03, 12.0, "escapante"),
+        )
+        for E, Q, esperado in casos:
+            self.assertEqual(mq.rotulo_q(E, 2.0, Q, 0.9)[0], esperado, msg=f"E={E} Q={Q}")
+
+    def test_christoffel_vetorial_igual(self):
+        self.assertLess(mq.conferir_christoffel(0.9), 1e-12)
 
 
 if __name__ == "__main__":

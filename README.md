@@ -44,7 +44,8 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - captura ou fuga de raios nulos com diferentes parâmetros de impacto;
 - na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr;
 - na terceira rodada, geodésica não planar de Kerr integrada por Christoffel numérico;
-- na quarta rodada, o mapa de fases `(E, L)` de Schwarzschild e Kerr equatorial.
+- na quarta rodada, o mapa de fases `(E, L)` de Schwarzschild e Kerr equatorial;
+- na quinta rodada, a fatia `(E, Q)` do mapa não planar de Kerr.
 
 ## Arquivos
 
@@ -52,9 +53,10 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - `kerr.py`: horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
 - `kerr_geodesics.py`: geodésica não planar de Kerr com Christoffel numérico.
 - `mapa_fases.py`: mapa de fases de geodésicas tipo-tempo em Schwarzschild e Kerr equatorial.
+- `mapa_fases_q.py`: fatia `(E, Q)` do mapa não planar de Kerr, com `L` fixo.
 - `animar.py`: GIF da órbita de Schwarzschild.
 - `animar_kerr.py`: GIF 3D da órbita não planar de Kerr.
-- `tests.py`: 21 testes de calibração, incluindo o limite `a=0` de Kerr, a conservação de E, L e Q e o mapa de fases.
+- `tests.py`: 26 testes de calibração, incluindo o limite `a=0` de Kerr, a conservação de E, L e Q e os dois mapas de fases.
 - `PROMPT.md`: prompt para um LLM propor novos regimes e testes.
 
 ## Calibração
@@ -190,6 +192,34 @@ Uma observação sobre a fórmula. A equação radial de Carter para partículas
 
 ![Comparação dos três mapas](figuras/mapa_fases_comparacao.png)
 
+## Quinta rodada: mapa não planar em (E, Q)
+
+A fatia não planar fixa `a = 0.9` e `L = 2.0` e varre `E` de 0.80 a 1.05 e `Q` de 0 a 20, em uma grade de 401 por 401 pontos. A classificação usa as equações de Carter completas:
+
+```text
+R(r) = [E(r^2 + a^2) - aL]^2 - Delta [(L - aE)^2 + Q + r^2]
+Theta(theta) = Q + a^2 (E^2 - 1) cos^2(theta) - L^2 cot^2(theta)
+```
+
+O critério é o mesmo do mapa equatorial, agora com duas coordenadas. Um ponto é `ligada` quando existe um intervalo permitido limitado em `r` e `Theta` tem região permitida. É `escapante` quando o infinito é permitido, mas uma barreira proibida separa o horizonte do infinito. É `capturada` quando não há nenhum dos dois. É `sem órbita` quando `R` ou `Theta` não têm região permitida.
+
+Contagens:
+
+```text
+ligada       20260   12.60%
+capturada   119032   74.02%
+escapante    21509   13.38%
+sem órbita       0    0.00%
+```
+
+A região ligada é uma faixa estreita que começa perto de `E = 0.885` em `Q = 2` e sobe até `E = 0.977` em `Q = 20`, encostando em `E = 1`. Para `Q` suficientemente grande, a região escapante aparece acima de `E = 1`: em `Q = 6` ela é uma faixa estreita e, para `Q >= 8`, cobre o resto da grade até 1.05. Não há ponto `sem órbita` nesta fatia: `R(r+) > 0` para todo `E` da grade e `Theta(pi/2) = Q >= 0`, então sempre existe pelo menos a banda junto ao horizonte e o equador.
+
+O ponto de controle da órbita não planar, `E = 0.9571170199`, `L = 1.9988020352` e `Q = 9.6557886232`, cai em `ligada`, com raízes de `R` em `1.566619`, `10.000000` e `11.757687`. As raízes de `Theta` são `0.572746` e `2.568847`, as mesmas do intervalo integrado. Na grade com `L = 2.0` o rótulo continua `ligada`, com raízes em `10.0367` e `11.7216`.
+
+A linha `Q = 0` reproduz o mapa equatorial anterior em 401 de 401 pontos. Em `a = 0`, com `L^2 + Q` fixo, as raízes de `R` não mudam: o erro relativo é zero nos pares `(L = 2, Q = 8)` e `(L = 3, Q = 3)`. A conferência por integração de Christoffel em 12 pontos da fatia acertou 12 rótulos. Os detalhes estão em `validacao-mapa-fases-q.md`.
+
+![Mapa de fases não planar em (E, Q)](figuras/mapa_fases_q_a09_L2.png)
+
 ## Figuras
 
 Potencial efetivo:
@@ -234,6 +264,12 @@ Para rodar a geodésica não planar:
 .venv/bin/python kerr_geodesics.py
 ```
 
+Para rodar o mapa não planar em `(E, Q)`:
+
+```bash
+.venv/bin/python mapa_fases_q.py
+```
+
 Para rodar só os testes:
 
 ```bash
@@ -270,15 +306,15 @@ O LLM não é o juiz. O teste é o integrador, o valor conhecido e a comparaçã
 2. **Lentes**: deflexão da luz, anel de fótons e imagem de um disco fino.
 3. **Ringdown**: perturbações como osciladores amortecidos e modos quase-normais.
 4. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
-5. **Mapa com Q**: estender a classificação para `(E, L, Q)` e para órbitas não planas.
+5. **Volume com Q**: estender a classificação para o volume `(E, L, Q)` e mapear as superfícies de fronteira entre as zonas.
 
-O mapa `(E, L)` equatorial já entrou. O próximo salto é incluir `Q` e olhar o movimento fora do plano.
+Os mapas `(E, L)` e `(E, Q)` já entraram. O próximo salto é o volume `(E, L, Q)` e as superfícies que separam as zonas.
 
 ## Limitações
 
 - O fundo é fixo. Não há backreaction, radiação gravitacional nem self-force.
 - Kerr equatorial usa fórmulas para ISCO, fótons e sombra. A geodésica não planar usa Christoffel numérico.
-- A geodésica não planar é um exemplo, não uma classificação de famílias.
+- A geodésica não planar da terceira rodada é um exemplo. A classificação de famílias entrou na quinta rodada, mas só na fatia `L = 2`.
 - A integração de Schwarzschild é em φ, não em tempo próprio. Para órbitas que cruzam o horizonte, a coordenada φ deixa de ser boa.
 - O GIF é uma visualização, não uma prova de estabilidade.
 - A fórmula de precessão usada é de primeira ordem. Em campo forte, ela não vale.
