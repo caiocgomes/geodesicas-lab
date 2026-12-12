@@ -22,3 +22,5 @@ jobs:
         run: python kerr.py --no-plots
       - name: Rodar geodésica não planar sem figuras
         run: python kerr_geodesics.py --no-plots
+      - name: Rodar mapa de fases sem figuras
+        run: python mapa_fases.py --sem-figuras --sem-integracao --nE 81 --nL 61 --json /tmp/resultados_mapa.json

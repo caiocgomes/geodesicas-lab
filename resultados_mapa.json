@@ -1,0 +1,365 @@
+{
+  "unidades": "G = c = M = 1",
+  "grade": {
+    "E": [
+      0.8,
+      1.05
+    ],
+    "L": [
+      0.0,
+      8.0
+    ],
+    "nE": 401,
+    "nL": 401
+  },
+  "rotulos": [
+    "ligada",
+    "capturada",
+    "escapante",
+    "sem órbita"
+  ],
+  "contagens": {
+    "schwarzschild": {
+      "ligada": 6089,
+      "capturada": 139248,
+      "escapante": 15464,
+      "sem órbita": 0
+    },
+    "kerr_a0": {
+      "ligada": 6089,
+      "capturada": 139248,
+      "escapante": 15464,
+      "sem órbita": 0
+    },
+    "kerr_a09": {
+      "ligada": 12821,
+      "capturada": 126522,
+      "escapante": 21458,
+      "sem órbita": 0
+    }
+  },
+  "fracoes": {
+    "schwarzschild": {
+      "ligada": 0.0378666799335825,
+      "capturada": 0.865964763900722,
+      "escapante": 0.09616855616569549,
+      "sem órbita": 0.0
+    },
+    "kerr_a0": {
+      "ligada": 0.0378666799335825,
+      "capturada": 0.865964763900722,
+      "escapante": 0.09616855616569549,
+      "sem órbita": 0.0
+    },
+    "kerr_a09": {
+      "ligada": 0.0797320912183382,
+      "capturada": 0.7868234650282026,
+      "escapante": 0.13344444375345924,
+      "sem órbita": 0.0
+    }
+  },
+  "concordancia_kerr_a0": {
+    "total": 160801,
+    "perto_da_fronteira": 5124,
+    "validos": 155677,
+    "iguais": 155677,
+    "taxa": 1.0,
+    "taxa_todos": 1.0,
+    "distancia_max": 0.76299164477732
+  },
+  "fronteiras_schwarzschild": {
+    "isco": {
+      "L": 3.4641016151377544,
+      "E": 0.9428090415820634,
+      "r": 6.0
+    },
+    "tabela_por_L": [
+      {
+        "L": 3.4641016151377544,
+        "E_estavel": 0.9428090415820634,
+        "E_instavel": 0.9428090415820634
+      },
+      {
+        "L": 3.5,
+        "E_estavel": 0.944911182523068,
+        "E_instavel": 0.9456108576893003
+      },
+      {
+        "L": 4.0,
+        "E_estavel": 0.9622504486493764,
+        "E_instavel": 1.0
+      },
+      {
+        "L": 5.0,
+        "E_estavel": 0.9777673612178128,
+        "E_instavel": 1.141591103064672
+      },
+      {
+        "L": 6.0,
+        "E_estavel": 0.9851121580978086,
+        "E_instavel": 1.3023903802756471
+      },
+      {
+        "L": 8.0,
+        "E_estavel": 0.9918915097015039,
+        "E_instavel": 1.6491982708836967
+      }
+    ],
+    "L_critico": [
+      {
+        "E": 1.0,
+        "L_critico": 4.0
+      },
+      {
+        "E": 1.01,
+        "L_critico": 4.078873708818444
+      },
+      {
+        "E": 1.02,
+        "L_critico": 4.155747599284227
+      },
+      {
+        "E": 1.05,
+        "L_critico": 4.377090039102631
+      }
+    ]
+  },
+  "kerr_a09": {
+    "horizonte": 1.4358898943540672,
+    "isco_r": 2.320883041761887,
+    "isco_E": 0.844247008005536,
+    "isco_L": 2.099784756123846,
+    "foton_prograde": 1.5578546274233829
+  },
+  "conferencia_integracao": {
+    "schwarzschild": {
+      "n": 12,
+      "iguais": 12,
+      "casos": [
+        {
+          "E": 0.9,
+          "L": 1.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 6.054335059742443,
+          "retornos": 0
+        },
+        {
+          "E": 0.9,
+          "L": 2.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 5.328075417596466,
+          "retornos": 0
+        },
+        {
+          "E": 0.9,
+          "L": 5.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 2.1704463698279293,
+          "retornos": 0
+        },
+        {
+          "E": 0.98,
+          "L": 5.0,
+          "rotulo": "ligada",
+          "integrado": "ligada",
+          "bate": true,
+          "r0": 24.02209453705616,
+          "retornos": 11
+        },
+        {
+          "E": 0.995,
+          "L": 8.0,
+          "rotulo": "ligada",
+          "integrado": "ligada",
+          "bate": true,
+          "r0": 99.1797138872709,
+          "retornos": 7
+        },
+        {
+          "E": 1.02,
+          "L": 5.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        },
+        {
+          "E": 1.02,
+          "L": 1.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 0
+        },
+        {
+          "E": 1.05,
+          "L": 8.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        },
+        {
+          "E": 0.85,
+          "L": 8.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 2.04873525786087,
+          "retornos": 0
+        },
+        {
+          "E": 1.0,
+          "L": 3.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 0
+        },
+        {
+          "E": 0.96,
+          "L": 4.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 2.4904908382989737,
+          "retornos": 0
+        },
+        {
+          "E": 1.03,
+          "L": 6.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        }
+      ]
+    },
+    "kerr_a09": {
+      "n": 12,
+      "iguais": 12,
+      "casos": [
+        {
+          "E": 0.9,
+          "L": 1.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 5.676860782316748,
+          "retornos": 0
+        },
+        {
+          "E": 0.9,
+          "L": 2.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 4.736333395403684,
+          "retornos": 0
+        },
+        {
+          "E": 0.9,
+          "L": 5.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 1.4983882205827124,
+          "retornos": 0
+        },
+        {
+          "E": 0.98,
+          "L": 5.0,
+          "rotulo": "ligada",
+          "integrado": "ligada",
+          "bate": true,
+          "r0": 24.483438193980184,
+          "retornos": 11
+        },
+        {
+          "E": 0.995,
+          "L": 8.0,
+          "rotulo": "ligada",
+          "integrado": "ligada",
+          "bate": true,
+          "r0": 99.41923393686811,
+          "retornos": 7
+        },
+        {
+          "E": 1.02,
+          "L": 5.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        },
+        {
+          "E": 1.02,
+          "L": 1.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 0
+        },
+        {
+          "E": 1.05,
+          "L": 8.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        },
+        {
+          "E": 0.85,
+          "L": 8.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 1.567317977410569,
+          "retornos": 0
+        },
+        {
+          "E": 1.0,
+          "L": 3.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        },
+        {
+          "E": 0.96,
+          "L": 4.0,
+          "rotulo": "capturada",
+          "integrado": "capturada",
+          "bate": true,
+          "r0": 1.458960851287714,
+          "retornos": 0
+        },
+        {
+          "E": 1.03,
+          "L": 6.0,
+          "rotulo": "escapante",
+          "integrado": "escapante",
+          "bate": true,
+          "r0": 50.0,
+          "retornos": 1
+        }
+      ]
+    }
+  },
+  "tempo_total_s": 35.22673773765564
+}

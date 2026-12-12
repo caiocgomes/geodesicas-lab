@@ -43,16 +43,18 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - precessão numérica contra a fórmula fraca;
 - captura ou fuga de raios nulos com diferentes parâmetros de impacto;
 - na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr;
-- na terceira rodada, geodésica não planar de Kerr integrada por Christoffel numérico.
+- na terceira rodada, geodésica não planar de Kerr integrada por Christoffel numérico;
+- na quarta rodada, o mapa de fases `(E, L)` de Schwarzschild e Kerr equatorial.
 
 ## Arquivos
 
 - `geodesicas.py`: Schwarzschild, órbitas, precessão, raios nulos e sombra.
 - `kerr.py`: horizonte, ergosfera, ISCO, fótons e sombra de Kerr.
 - `kerr_geodesics.py`: geodésica não planar de Kerr com Christoffel numérico.
+- `mapa_fases.py`: mapa de fases de geodésicas tipo-tempo em Schwarzschild e Kerr equatorial.
 - `animar.py`: GIF da órbita de Schwarzschild.
 - `animar_kerr.py`: GIF 3D da órbita não planar de Kerr.
-- `tests.py`: 15 testes de calibração, incluindo o limite `a=0` de Kerr e a conservação de E, L e Q.
+- `tests.py`: 21 testes de calibração, incluindo o limite `a=0` de Kerr, a conservação de E, L e Q e o mapa de fases.
 - `PROMPT.md`: prompt para um LLM propor novos regimes e testes.
 
 ## Calibração
@@ -145,6 +147,49 @@ Animação 3D:
 
 ![Órbita 3D animada](figuras/kerr_orbita_3d.gif)
 
+## Quarta rodada: mapa de fases
+
+O mapa varre `E` de 0.80 a 1.05 e `L` de 0 a 8 em uma grade de 401 por 401 pontos e classifica cada ponto pela estrutura de raízes de `F(r) = E^2 - V_eff(r)`. A classificação não integra a órbita. Ela olha o sinal de `F` entre as raízes reais fora do horizonte:
+
+- `ligada`: existe um intervalo permitido limitado entre dois pontos de retorno acima do horizonte;
+- `escapante`: o infinito é permitido, mas existe uma barreira proibida entre o horizonte e o infinito;
+- `capturada`: nenhum dos dois casos, a órbita que chega perto do horizonte o cruza;
+- `sem órbita`: não existe região permitida.
+
+Em Schwarzschild:
+
+```text
+ligada       3.79%
+capturada   86.60%
+escapante    9.62%
+sem órbita   0.00%
+```
+
+A fronteira inferior é `E = sqrt(V_min(L))` e a superior é `E = min(1, sqrt(V_max(L)))`. As duas se encontram na ISCO, `(L = sqrt(12), E = sqrt(8/9))`. Em `L = 4` o máximo do potencial vale exatamente 1, com `r_max = 4M`, e é por isso que a região escapante só aparece em `L > 4` sobre a linha `E = 1`.
+
+O caso Kerr com `a = 0` foi calculado pela via de Kerr, sem chamar as funções de Schwarzschild. A concordância é de 100% em todos os 160801 pontos da grade, e não só nos pontos longe das fronteiras. A razão é exata: em `a = 0`, `R(r) = r P(r)`.
+
+Com `a = 0.9`, a região ligada mais que dobra:
+
+```text
+ligada       7.97%
+capturada   78.68%
+escapante   13.34%
+sem órbita   0.00%
+```
+
+A ISCO prograde cai para `r = 2.320883 M`, com `L = 2.099785` e `E = 0.844247`. O ponto `(E = 0.90, L = 2.5)`, que é capturado em Schwarzschild, passa a ser ligado em Kerr.
+
+Uma observação sobre a fórmula. A equação radial de Carter para partículas massivas tem o termo `mu^2 r^2` dentro do colchete que acompanha `Delta`. Sem esse termo, `R(r)` descreve fótons, não partículas, e não existe órbita ligada nenhuma. O código usa a forma tipo-tempo, e a validação com `a = 0` confirma que a escolha está certa. A derivação e as contagens dos dois casos estão em `validacao-mapa-fases.md`.
+
+![Mapa de fases de Schwarzschild](figuras/mapa_fases_schwarzschild.png)
+
+![Mapa de fases de Kerr com a=0](figuras/mapa_fases_kerr_a0.png)
+
+![Mapa de fases de Kerr com a=0.9](figuras/mapa_fases_kerr_a09.png)
+
+![Comparação dos três mapas](figuras/mapa_fases_comparacao.png)
+
 ## Figuras
 
 Potencial efetivo:
@@ -225,9 +270,9 @@ O LLM não é o juiz. O teste é o integrador, o valor conhecido e a comparaçã
 2. **Lentes**: deflexão da luz, anel de fótons e imagem de um disco fino.
 3. **Ringdown**: perturbações como osciladores amortecidos e modos quase-normais.
 4. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
-5. **Classificação**: varrer famílias de `(E, L, Q)` e separar órbitas ligadas, plunging e escapantes.
+5. **Mapa com Q**: estender a classificação para `(E, L, Q)` e para órbitas não planas.
 
-Kerr não planar já entrou. O próximo salto é usar a mesma integração para varrer o espaço de parâmetros e encontrar transições.
+O mapa `(E, L)` equatorial já entrou. O próximo salto é incluir `Q` e olhar o movimento fora do plano.
 
 ## Limitações
 

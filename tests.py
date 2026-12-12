@@ -9,6 +9,7 @@ import numpy as np
 import geodesicas as g
 import kerr
 import kerr_geodesics as kg
+import mapa_fases as mp
 
 
 class TestCalibracao(unittest.TestCase):
@@ -97,6 +98,101 @@ class TestKerrGeodesica(unittest.TestCase):
         _lam, y, _events = kg.integrate(lam_max=120.0)
         self.assertGreater(float(np.max(y[:, 2]) - np.min(y[:, 2])), 0.5)
         self.assertGreater(float(np.min(y[:, 1])), 2.0)
+
+
+class TestMapaFases(unittest.TestCase):
+    """Calibração do mapa de fases contra as curvas analíticas e Kerr a=0."""
+
+    def test_isco_schwarzschild_no_mapa(self):
+        L_isco = np.sqrt(12.0)
+        E_isco = np.sqrt(8.0 / 9.0)
+        self.assertAlmostEqual(mp.curva_estavel_schwarzschild(L_isco), E_isco, places=12)
+        self.assertAlmostEqual(mp.curva_instavel_schwarzschild(L_isco), E_isco, places=12)
+        r_max, r_min = mp.extremos_schwarzschild(L_isco)
+        self.assertAlmostEqual(r_max, 6.0, places=9)
+        self.assertAlmostEqual(r_min, 6.0, places=9)
+        self.assertAlmostEqual(mp.F_schwarzschild(6.0, E_isco, L_isco), 0.0, places=14)
+        eps = 1e-5
+        derivada = (
+            mp.F_schwarzschild(6.0 + eps, E_isco, L_isco)
+            - mp.F_schwarzschild(6.0 - eps, E_isco, L_isco)
+        ) / (2.0 * eps)
+        self.assertLess(abs(derivada), 1e-7)
+        # A banda ligada começa logo acima da borda estável.
+        for L in (3.5, 4.0, 6.0):
+            borda = mp.curva_estavel_schwarzschild(L)
+            topo = min(mp.curva_instavel_schwarzschild(L), 1.0)
+            passo = min(1e-3, 0.25 * (topo - borda))
+            acima, _ = mp.rotulo_schwarzschild(borda + passo, L)
+            abaixo, _ = mp.rotulo_schwarzschild(borda - passo, L)
+            self.assertEqual(acima, "ligada", msg=f"L={L}")
+            self.assertEqual(abaixo, "capturada", msg=f"L={L}")
+
+    def test_kerr_a0_concorda_schwarzschild(self):
+        mapa_s = mp.mapa_fases(None, nE=101, nL=81)
+        mapa_k = mp.mapa_fases(0.0, nE=101, nL=81)
+        comp = mp.concordancia(mapa_s["indices"], mapa_k["indices"])
+        self.assertGreater(comp["validos"], 0.5 * comp["total"])
+        self.assertGreaterEqual(comp["taxa"], 0.99)
+        self.assertGreaterEqual(comp["taxa_todos"], 0.99)
+
+    def test_kerr_a09_isco_prograde_diferente(self):
+        r_9, E_9, L_9 = mp.isco_kerr(0.9)
+        self.assertAlmostEqual(r_9, kerr.isco(0.9), places=12)
+        self.assertAlmostEqual(r_9, 2.320883, places=6)
+        self.assertNotAlmostEqual(L_9, np.sqrt(12.0), places=3)
+        self.assertNotAlmostEqual(E_9, np.sqrt(8.0 / 9.0), places=3)
+        self.assertAlmostEqual(mp.kerr_R(r_9, E_9, L_9, 0.9), 0.0, places=6)
+        eps = 1e-5
+        derivada = (
+            mp.kerr_R(r_9 + eps, E_9, L_9, 0.9) - mp.kerr_R(r_9 - eps, E_9, L_9, 0.9)
+        ) / (2.0 * eps)
+        self.assertLess(abs(derivada), 1e-5)
+        # A rotação muda o mapa: este ponto é ligado em Kerr a=0.9 e capturado em Schwarzschild.
+        self.assertEqual(mp.rotulo_kerr(0.88, 2.3, 0.9)[0], "ligada")
+        self.assertEqual(mp.rotulo_schwarzschild(0.88, 2.3)[0], "capturada")
+
+    def test_classificacao_pontos_conhecidos(self):
+        casos = (
+            (None, 0.90, 1.0, "capturada"),
+            (None, 0.90, 5.0, "capturada"),
+            (None, 0.98, 5.0, "ligada"),
+            (None, 0.995, 8.0, "ligada"),
+            (None, 1.00, 3.0, "capturada"),
+            (None, 1.02, 5.0, "escapante"),
+            (0.0, 0.98, 5.0, "ligada"),
+            (0.0, 1.02, 5.0, "escapante"),
+            (0.9, 1.02, 5.0, "escapante"),
+            (0.9, 0.88, 2.3, "ligada"),
+            (0.9, 0.85, 2.3, "capturada"),
+        )
+        for a, E, L, esperado in casos:
+            if a is None:
+                rotulo, _ = mp.rotulo_schwarzschild(E, L)
+            else:
+                rotulo, _ = mp.rotulo_kerr(E, L, a)
+            self.assertEqual(rotulo, esperado, msg=f"a={a} E={E} L={L}")
+
+    def test_classificador_sem_orbita(self):
+        # Nenhuma região permitida: o classificador precisa devolver sem órbita.
+        self.assertEqual(mp.classificar(lambda r: -1.0, [], 2.0), "sem órbita")
+        # Uma região permitida que chega ao infinito, sem barreira: capturada.
+        self.assertEqual(mp.classificar(lambda r: 1.0, [], 2.0), "capturada")
+
+    def test_integracao_concorda_com_raizes(self):
+        amostra = (
+            (None, 0.98, 5.0),
+            (None, 1.02, 5.0),
+            (0.9, 0.90, 2.5),
+            (0.9, 1.02, 5.0),
+        )
+        for a, E, L in amostra:
+            destino, _info = mp.destino_integrado(E, L, a)
+            if a is None:
+                esperado, _ = mp.rotulo_schwarzschild(E, L)
+            else:
+                esperado, _ = mp.rotulo_kerr(E, L, a)
+            self.assertEqual(destino, esperado, msg=f"a={a} E={E} L={L}")
 
 
 if __name__ == "__main__":
