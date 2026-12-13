@@ -4,7 +4,7 @@
 
 A quinta rodada entregou a fatia `(E, Q)` do mapa de fases de Kerr não planar, com `a = 0.9` e `L = 2.0`. A fronteira entre a zona `capturada` e a zona `ligada` apareceu no mapa, mas só como resultado numérico: a curva foi desenhada ponto a ponto pela estrutura de raízes de `R(r)`.
 
-Aqui a mesma fronteira é derivada à mão. A condição de órbita esférica, `R = 0` e `dR/dr = 0`, produz uma quadrática em `E` para cada raio `r`, e depois fornece `Q`. O par `(E(r), Q(r))` desenha a separatriz no plano `(E, Q)`, sem laço numérico e sem grade.
+Aqui a mesma fronteira é derivada à mão. A condição de órbita esférica, `R = 0` e `dR/dr = 0`, produz uma quadrática em `E` para cada raio `r`, e depois fornece `Q`. O par `(E(r), Q(r))` desenha a separatriz no plano `(E, Q)` diretamente em `r`, sem varrer a grade do mapa.
 
 Resultados principais, com `G = c = M = 1`:
 
@@ -55,15 +55,15 @@ S = (L - aE)^2 + Q + r^2
 Delta' = 2r - 2
 ```
 
-Derivando `R = F^2 - Delta S`:
+Derivando `R = F^2 - Delta S`, com `F' = E A'` e `A' = 2r`:
 
 ```text
 R  = F^2 - Delta S
-R' = 2 F (E A') - Delta' S - Delta S'
+R' = 2 F F' - Delta' S - Delta S'
    = 4 r E F - Delta' S - 2 r Delta
 ```
 
-porque `A' = 2r` e `S' = 2r`.
+porque `S' = 2r`.
 
 As duas condições viram
 
@@ -220,7 +220,7 @@ distância em E           +0.0002145
 classificação do ponto   ligada
 ```
 
-O valor `0.956903` do enunciado é confirmado. O ponto integrado está `0.00021` acima da curva, do lado ligada, como esperado. Se a curva for avaliada no `L` exato do controle, `1.9988020352`, ela desce para `0.9568835` e a distância sobe para `0.0002336`. A sensibilidade a `L` é pequena porque a fatia é quase vertical em `Q` nessa região.
+O valor `0.956903` do enunciado é confirmado. O ponto integrado está `0.00021` acima da curva, do lado ligada, como esperado. Se a curva for avaliada no `L` exato do controle, `1.9988020352`, ela desce para `0.9568835` e a distância sobe para `0.0002336`. A sensibilidade a `L` é pequena mas medível: variar `L` em `0.0012` desloca a curva em `1.9e-5`.
 
 ## Validação contra a fronteira numérica do mapa
 
@@ -269,7 +269,7 @@ Uma ressalva importante: o mapa e a curva saem da mesma função `R(r)`. A conco
 - A fatia tem `L` fixo. A separatriz de um mapa com outro `L` é outra curva, e o procedimento é o mesmo.
 - A curvatura de `Q` em relação a `L` é pequena aqui, mas não é nula: o valor exato do `L` do controle muda a curva na quinta casa decimal.
 - O fundo é fixo. Não há radiação gravitacional, self force nem backreaction.
-- `Q < 0` fica fora da janela do mapa e fora da curva mostrada. Para esses valores `Theta` não tem região permitida em `theta` com `E < 1`, como o próprio código de `Theta` confirma.
+- `Q < 0` fica fora da janela do mapa e fora da curva mostrada. Para os valores de `E` desta família, `Theta` não tem região permitida em `theta` quando `Q < 0`, como o próprio código de `Theta` confirma.
 - A curva descreve a fronteira de existência da ilha de movimento permitido. Ela não diz nada sobre a estabilidade da órbita em `theta`, que é sempre oscilatória em torno do equador nesta fatia, com `Theta(pi/2) = Q > 0`.
 
 ## Como reproduzir
