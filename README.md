@@ -45,7 +45,8 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - na segunda rodada, horizonte, ergosfera, ISCO, fótons e sombra de Kerr;
 - na terceira rodada, geodésica não planar de Kerr integrada por Christoffel numérico;
 - na quarta rodada, o mapa de fases `(E, L)` de Schwarzschild e Kerr equatorial;
-- na quinta rodada, a fatia `(E, Q)` do mapa não planar de Kerr.
+- na quinta rodada, a fatia `(E, Q)` do mapa não planar de Kerr;
+- na sexta rodada, a separatriz analítica da fatia `(E, Q)`, com a derivação e a validação contra a fronteira numérica.
 
 ## Arquivos
 
@@ -54,9 +55,10 @@ A derivada é em relação a φ. Isso evita problemas de sinal no ponto de retor
 - `kerr_geodesics.py`: geodésica não planar de Kerr com Christoffel numérico.
 - `mapa_fases.py`: mapa de fases de geodésicas tipo-tempo em Schwarzschild e Kerr equatorial.
 - `mapa_fases_q.py`: fatia `(E, Q)` do mapa não planar de Kerr, com `L` fixo.
+- `separatriz.py`: separatriz analítica de órbitas esféricas em `(E, Q)`, com overlay e validações.
 - `animar.py`: GIF da órbita de Schwarzschild.
 - `animar_kerr.py`: GIF 3D da órbita não planar de Kerr.
-- `tests.py`: 26 testes de calibração, incluindo o limite `a=0` de Kerr, a conservação de E, L e Q e os dois mapas de fases.
+- `tests.py`: 34 testes de calibração, incluindo o limite `a=0` de Kerr, a conservação de E, L e Q, os dois mapas de fases e a separatriz.
 - `PROMPT.md`: prompt para um LLM propor novos regimes e testes.
 
 ## Calibração
@@ -220,6 +222,54 @@ A linha `Q = 0` reproduz o mapa equatorial anterior em 401 de 401 pontos. Em `a 
 
 ![Mapa de fases não planar em (E, Q)](figuras/mapa_fases_q_a09_L2.png)
 
+## Sexta rodada: separatriz analítica em (E, Q)
+
+A quinta rodada desenhou a fronteira entre `capturada` e `ligada` apenas pela estrutura de raízes de `R`, ponto a ponto na grade. A sexta rodada deriva a mesma fronteira à mão e mostra que ela é a curva de órbitas esféricas, isto é, de raio constante.
+
+Uma órbita esférica pede `R = 0` e `dR/dr = 0`. Com `A = r^2 + a^2`, `F = EA - aL`, `S = (L - aE)^2 + Q + r^2` e `Delta' = 2r - 2`, as duas condições dão
+
+```text
+R  = F^2 - Delta S
+R' = 4 r E F - Delta' S - 2 r Delta
+```
+
+Eliminando `S` entre as duas sai uma quadrática em `E` para cada raio:
+
+```text
+4 Delta r A E^2 - 4 Delta r a L E - Delta' (E A - aL)^2 - 2 Delta^2 r = 0
+Q = (E A - aL)^2 / Delta - (L - aE)^2 - r^2
+```
+
+Como `E` e `Q` dependem de um único parâmetro, `r`, a família de órbitas esféricas é uma curva no plano `(E, Q)`. O sinal de `R''` separa os ramos. Como `R` é o quadrado da velocidade radial, `R'' < 0` é máximo de `R` e o ramo é estável; `R'' > 0` é mínimo e o ramo é instável. O limite de Schwarzschild confirma a convenção com números redondos: em `L = 4`, `r = 12` (mínimo do potencial) dá `R'' = -16` e `r = 4` (máximo) dá `R'' = +16`.
+
+Para `a = 0.9` e `L = 2.0`:
+
+```text
+r+ = 1.4358899
+ápice da banda (R'' = 0)      r = 2.610675   E = 0.8674224   Q = 1.3391016
+fold do ramo instável         r = 2.210398   E = 1.0243256   Q = 6.7170736
+E da separatriz em Q = 9.6557886232          0.9569025
+ponto de controle integrado                  0.9571170199
+distância do controle à curva                +0.0002145
+```
+
+O ponto de controle fica `0.00021` acima da curva, do lado `ligada`, que é o que o mapa já mostrava. Abaixo de `Q = 1.3391` não existem órbitas esféricas com `Q >= 0` nesta fatia e a banda ligada não existe. Acima disso a banda fica entre os dois ramos: o estável é a borda de baixo e o instável é a borda de cima enquanto ela estiver abaixo de `E = 1`. O ramo instável cruza `E = 1` em `Q = 5.815` e depois passa a fechar a faixa `escapante` pelo alto.
+
+A validação contra a grade 401 por 401 do mapa, coluna por coluna:
+
+```text
+colunas com transição de capturada para ligada   370 de 401
+erro máximo em E                                 3.12e-4  (0.50 passo de grade)
+mediana do erro                                  1.48e-4
+percentil 95 do erro                             2.94e-4
+```
+
+O erro máximo é metade de um passo da grade, que é o limite imposto pela discretização. As 31 colunas sem transição são 27 abaixo do ápice e 4 logo acima dele, onde a banda é mais estreita que o passo da grade. No limite `a = 0` a quadrática reduz a `E^2 = (r - 2)^2 / (r (r - 3))`, que é `V_eff` com `L^2 = r^2 / (r - 3)`; o erro máximo contra `sqrt(V_eff)` em 400 raios é `1.02e-14`.
+
+A derivação completa, a tabela de bordas por `Q` e as limitações estão em `validacao-separatriz.md`.
+
+![Separatriz analítica no mapa não planar](figuras/mapa_fases_q_a09_L2_separatriz.png)
+
 ## Figuras
 
 Potencial efetivo:
@@ -270,6 +320,12 @@ Para rodar o mapa não planar em `(E, Q)`:
 .venv/bin/python mapa_fases_q.py
 ```
 
+Para rodar a separatriz analítica:
+
+```bash
+.venv/bin/python separatriz.py
+```
+
 Para rodar só os testes:
 
 ```bash
@@ -308,13 +364,13 @@ O LLM não é o juiz. O teste é o integrador, o valor conhecido e a comparaçã
 4. **Binárias**: problema de poucos corpos pós-newtoniano e ressonâncias.
 5. **Volume com Q**: estender a classificação para o volume `(E, L, Q)` e mapear as superfícies de fronteira entre as zonas.
 
-Os mapas `(E, L)` e `(E, Q)` já entraram. O próximo salto é o volume `(E, L, Q)` e as superfícies que separam as zonas.
+Os mapas `(E, L)` e `(E, Q)` já entraram, e a fronteira do mapa `(E, Q)` já tem derivação analítica. O próximo salto é repetir a derivação para outras fatias de `L` e montar as superfícies que separam as zonas no volume `(E, L, Q)`.
 
 ## Limitações
 
 - O fundo é fixo. Não há backreaction, radiação gravitacional nem self-force.
 - Kerr equatorial usa fórmulas para ISCO, fótons e sombra. A geodésica não planar usa Christoffel numérico.
-- A geodésica não planar da terceira rodada é um exemplo. A classificação de famílias entrou na quinta rodada, mas só na fatia `L = 2`.
+- A geodésica não planar da terceira rodada é um exemplo. A classificação de famílias entrou na quinta rodada, mas só na fatia `L = 2`, e a separatriz analítica da sexta rodada também vale só para essa fatia.
 - A integração de Schwarzschild é em φ, não em tempo próprio. Para órbitas que cruzam o horizonte, a coordenada φ deixa de ser boa.
 - O GIF é uma visualização, não uma prova de estabilidade.
 - A fórmula de precessão usada é de primeira ordem. Em campo forte, ela não vale.

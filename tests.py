@@ -11,6 +11,7 @@ import kerr
 import kerr_geodesics as kg
 import mapa_fases as mp
 import mapa_fases_q as mq
+import separatriz as sp
 
 
 class TestCalibracao(unittest.TestCase):
@@ -250,6 +251,117 @@ class TestMapaFasesQ(unittest.TestCase):
 
     def test_christoffel_vetorial_igual(self):
         self.assertLess(mq.conferir_christoffel(0.9), 1e-12)
+
+
+class TestSeparatriz(unittest.TestCase):
+    """Calibração da separatriz analítica no plano (E, Q)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.familia = sp.familia_esferica()
+        cls.ramos = sp.ramo_principal(cls.familia)
+
+    def test_residuos_R_e_Rp_na_curva(self):
+        for r in (3.0, 5.0, 10.0, 10.8212666, 20.0):
+            opcoes = [e for e in sp.energias_esfericas(r, 0.9, 2.0) if 0.0 < e < 1.2]
+            self.assertTrue(opcoes, msg=f"sem raiz física em r={r}")
+            E = min(opcoes)
+            Q = sp.carter_Q(r, E, 0.9, 2.0)
+            R, Rp, _Rpp = sp.residuos(r, E, Q, 0.9, 2.0)
+            A = r * r + 0.81
+            S = (2.0 - 0.9 * E) ** 2 + Q + r * r
+            escala = (E * A - 0.9 * 2.0) ** 2 + abs(sp.delta(r, 0.9)) * S
+            self.assertLess(abs(R) / escala, 1e-12, msg=f"R em r={r}")
+            self.assertLess(abs(Rp) / escala, 1e-12, msg=f"R' em r={r}")
+
+    def test_Rpp_analitico_contra_diferencas_finitas(self):
+        for r in (4.0, 6.0, 10.0, 20.0):
+            E = min(e for e in sp.energias_esfericas(r, 0.9, 2.0) if 0.0 < e < 1.2)
+            Q = sp.carter_Q(r, E, 0.9, 2.0)
+            _R, _Rp, Rpp = sp.residuos(r, E, Q, 0.9, 2.0)
+            h = 1e-3 * r
+            mais, _, _ = sp.residuos(r + h, E, Q, 0.9, 2.0)
+            menos, _, _ = sp.residuos(r - h, E, Q, 0.9, 2.0)
+            numerico = (mais - 2.0 * _R + menos) / (h * h)
+            self.assertLess(abs(numerico - Rpp) / abs(Rpp), 1e-4, msg=f"r={r}")
+
+    def test_limite_a0_contra_v_eff(self):
+        resultado = sp.validar_schwarzschild(L=4.0)
+        self.assertLess(resultado["erro_max"], 1e-12)
+        self.assertEqual(resultado["n"], 400)
+        # L = 4 tem máximo do potencial em r = 4 (E = 1) e mínimo em r = 12.
+        self.assertAlmostEqual(resultado["instavel"]["E"], 1.0, places=12)
+        self.assertAlmostEqual(resultado["estavel"]["E"], np.sqrt(25.0 / 27.0), places=12)
+        self.assertAlmostEqual(resultado["instavel"]["Q"], 0.0, places=10)
+        self.assertAlmostEqual(resultado["estavel"]["Q"], 0.0, places=10)
+
+    def test_sinal_de_Rpp_no_limite_schwarzschild(self):
+        # R é o quadrado da velocidade radial: máximo de R (R'' < 0) é estável.
+        # Em Schwarzschild com L = 4, r = 12 é estável e r = 4 é instável.
+        resultado = sp.validar_schwarzschild(L=4.0)
+        self.assertAlmostEqual(resultado["estavel"]["Rpp"], -16.0, places=8)
+        self.assertAlmostEqual(resultado["instavel"]["Rpp"], 16.0, places=8)
+        self.assertEqual(sp.rotulo_ramo(resultado["estavel"]["Rpp"]), "estável")
+        self.assertEqual(sp.rotulo_ramo(resultado["instavel"]["Rpp"]), "instável")
+
+    def test_ponto_de_controle_ficou_acima_da_separatriz(self):
+        controle = sp.validar_controle(self.familia)
+        self.assertAlmostEqual(controle["E_separatriz"], 0.956902, places=6)
+        self.assertAlmostEqual(controle["distancia_E"], 0.0002145, places=6)
+        self.assertGreater(controle["distancia_E"], 0.0)
+        self.assertLess(controle["distancia_E"], 0.0004)
+        self.assertEqual(controle["rotulo_no_mapa"], "ligada")
+        self.assertEqual(controle["rotulo_na_grade"], "ligada")
+        # O ramo que faz a fronteira inferior da banda é o de R'' < 0.
+        self.assertLess(controle["Rpp_separatriz"], 0.0)
+        self.assertEqual(controle["ramo"], "estável")
+
+    def test_apice_e_fold_da_familia(self):
+        apice = sp.apice(self.familia)
+        self.assertIsNotNone(apice)
+        self.assertAlmostEqual(apice["Q"], 1.3391, places=3)
+        self.assertAlmostEqual(apice["E"], 0.86742, places=4)
+        self.assertAlmostEqual(apice["r"], 2.6107, places=3)
+        _R, _Rp, Rpp = sp.residuos(
+            apice["r"], apice["E"], apice["Q"], 0.9, 2.0
+        )
+        self.assertLess(abs(Rpp), 1e-9)
+        # Abaixo do Q do ápice não existe banda ligada nesta fatia.
+        self.assertEqual(mq.rotulo_q(0.87, 2.0, 1.0, 0.9)[0], "capturada")
+        self.assertEqual(mq.rotulo_q(0.8865, 2.0, 2.0, 0.9)[0], "ligada")
+        fold = sp.pontos_fold(0.9, 2.0)[-1]
+        self.assertAlmostEqual(fold["r"], 2.2104, places=3)
+        self.assertAlmostEqual(fold["E"], 1.024326, places=5)
+        self.assertAlmostEqual(fold["Q"], 6.71707, places=4)
+
+    def test_dois_ramos_limitam_a_banda_em_q2(self):
+        E_estavel, r_estavel = sp.E_na_curva(2.0, "estável", self.familia)
+        E_instavel, r_instavel = sp.E_na_curva(2.0, "instável", self.familia)
+        self.assertAlmostEqual(E_estavel, 0.8846600, places=6)
+        self.assertAlmostEqual(E_instavel, 0.8883543, places=6)
+        self.assertLess(E_estavel, E_instavel)
+        self.assertGreater(r_estavel, r_instavel)
+        # A banda numérica fica entre os dois ramos.
+        rotulo, _info = mq.rotulo_q(E_estavel - 0.0005, 2.0, 2.0, 0.9)
+        self.assertEqual(rotulo, "capturada")
+        rotulo, _info = mq.rotulo_q(0.5 * (E_estavel + E_instavel), 2.0, 2.0, 0.9)
+        self.assertEqual(rotulo, "ligada")
+        rotulo, _info = mq.rotulo_q(E_instavel + 0.0005, 2.0, 2.0, 0.9)
+        self.assertEqual(rotulo, "capturada")
+
+    def test_fronteira_numerica_concorda_com_a_curva(self):
+        mapa = mq.mapa_q(0.9, 2.0, 201, 101)
+        val = sp.validar_fronteira(mapa, self.familia)
+        passo = val["resolucao_E"]
+        self.assertAlmostEqual(passo, 0.00125, places=9)
+        inferior = val["fronteira_inferior"]
+        self.assertGreater(inferior["n"], 80)
+        self.assertLess(inferior["max"], 0.75 * passo)
+        self.assertLess(inferior["mediana"], 0.5 * passo)
+        self.assertGreater(inferior["max"], 0.0)
+        superior = val["fronteira_superior"]
+        self.assertGreater(superior["n"], 10)
+        self.assertLess(superior["max"], 0.75 * passo)
 
 
 if __name__ == "__main__":
